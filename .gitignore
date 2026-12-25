@@ -1,0 +1,31 @@
+# Compiled binaries and third-party installers
+*.exe
+*.dll
+*.msi
+*~
+/vprinter-relay
+dist/
+build/
+bin/
+output/
+data/
+
+# Runtime spool, logs, and user config
+*.spool
+*.prn
+*.log
+config.json
+history.json
+runtime_web_url.txt
+cache/
+combine_queue/
+
+# Test and coverage artifacts
+coverage.out
+*.out
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

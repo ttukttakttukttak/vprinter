@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" sizes="256x256" href="/icon.png?v=2">
+<link rel="apple-touch-icon" sizes="256x256" href="/icon.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>VPrinter — 소프트웨어 IP 프린터 & PDF·JPG 변환기</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #151f32; --panel-2: #0f172a; --panel-3: #1e293b;
+    --border: #2c3b54; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --accent-2: #2563eb; --accent-soft: rgba(37,99,235,0.18);
+    --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Segoe UI", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); word-break: keep-all; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 13px 24px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  header h1 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 8px; }
+  header h1 span { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; }
+  .badge { padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); white-space: nowrap; }
+  .badge.ok { border-color: rgba(34,197,94,0.65); color: #86efac; }
+  .badge.warn { border-color: rgba(245,158,11,0.65); color: #fcd34d; }
+  .badge.err { border-color: rgba(239,68,68,0.65); color: #fca5a5; }
+  .pill-tag { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .pill-ps { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
+  .pill-pcl { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .pill-other { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+
+  .container { max-width: 1520px; width: 96%; margin: 16px auto; padding: 0 8px 48px; }
+
+  .quick-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .quick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .ctrl-unit { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0; }
+  .ctrl-label { font-size: 12.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .seg-group { display: inline-flex; flex-wrap: nowrap; gap: 3px; background: var(--panel-2); padding: 3px; border-radius: 8px; border: 1px solid var(--border); white-space: nowrap; }
+  .seg-btn {
+    padding: 5px 11px; border-radius: 6px; border: none; background: transparent;
+    color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--accent-2); color: #fff; }
+  .seg-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); cursor: pointer; font-size: 13.5px; font-weight: 600;
+  }
+  .tab.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 15.5px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; color: #cbd5e1; }
+  .hidden { display: none !important; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=number], input[type=password], select {
+    width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 13px;
+  }
+  button {
+    padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--panel-3); color: #fff; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  }
+  button.primary { background: var(--accent-2); border-color: var(--accent-2); }
+  button.ok { background: #15803d; border-color: #16a34a; }
+  button.warn { background: #b45309; border-color: #d97706; }
+  button.danger { background: #991b1b; border-color: #dc2626; }
+  button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+  button.sm { padding: 4px 9px; font-size: 11.5px; }
+  button:hover { opacity: 0.92; }
+
+  .pipeline-box {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 11px 14px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px;
+  }
+  .pipeline-step { padding: 5px 10px; border-radius: 6px; background: var(--panel-3); border: 1px solid var(--border); }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .preset-btn { background: var(--accent-soft); border-color: rgba(56,189,248,0.4); color: #bae6fd; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.45); white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  .action-bar { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+  .mono { font-family: Consolas, monospace; font-size: 12px; }
+  .path-mono { font-family: Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 34px 20px;
+    text-align: center; color: var(--muted); cursor: pointer; transition: 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+  .log-box {
+    max-height: 440px; overflow-y: auto; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  .log-line { padding: 3px 0; border-bottom: 1px solid #1e293b; }
+  .lvl-INFO { color: #38bdf8; } .lvl-WARN { color: #f59e0b; } .lvl-ERROR { color: #ef4444; }
+  .inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .subbox { background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 14px; margin-bottom: 14px; }
+
+  /* Preview Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.82); display: flex;
+    align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 900px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header, .modal-footer {
+    padding: 12px 16px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .modal-footer { border-bottom: none; border-top: 1px solid var(--border); }
+  .modal-body { padding: 16px; overflow: auto; text-align: center; background: #090d16; flex: 1; }
+  .modal-body img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 8px 28px rgba(0,0,0,0.6); background: #fff; }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; padding: 10px 16px; border-radius: 8px;
+    background: #1e293b; border: 1px solid var(--accent); color: #fff; font-size: 13px; display: none; z-index: 200;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/icon.png?v=2" width="32" height="32" style="border-radius:8px;display:block;" alt="VPrinter">
+    <h1>VPrinter <span>실제 프린터 드라이버 기반 소프트웨어 IP 프린터 · PDF/JPG 변환기</span></h1>
+  </div>
+  <div class="badges">
+    <span id="badge-tcp" class="badge">RAW 9100: 확인 중...</span>
+    <span id="badge-lpd" class="badge">LPR 515: 확인 중...</span>
+    <span id="badge-gs" class="badge">Ghostscript: 확인 중...</span>
+    <span id="badge-gpcl" class="badge">GhostPCL: 확인 중...</span>
+    <button class="sm" onclick="openActiveSaveDir()">저장 폴더 열기</button>
+    <button class="sm danger" onclick="quitApp()">실행 종료</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- INSTANT CONTROL BAR -->
+  <div class="quick-panel">
+    <div class="quick-row">
+      <div class="ctrl-group">
+        <div class="ctrl-unit">
+          <span class="ctrl-label">변환 포맷:</span>
+          <div class="seg-group" id="quick-fmt-group">
+            <button class="seg-btn" data-fmt="pdf" onclick="quickSetFormat('pdf')">PDF 문서</button>
+            <button class="seg-btn" data-fmt="jpg" onclick="quickSetFormat('jpg')">JPG 이미지</button>
+            <button class="seg-btn" data-fmt="png" onclick="quickSetFormat('png')">PNG 이미지</button>
+            <button class="seg-btn" data-fmt="pdf_image" onclick="quickSetFormat('pdf_image')">이미지 PDF</button>
+            <button class="seg-btn" data-fmt="pdf_and_jpg" onclick="quickSetFormat('pdf_and_jpg')">PDF+JPG</button>
+            <button class="seg-btn" data-fmt="tiff" onclick="quickSetFormat('tiff')">TIFF</button>
+          </div>
+        </div>
+        <div class="ctrl-unit">
+          <span class="ctrl-label">색상:</span>
+          <div class="seg-group" id="quick-color-group">
+            <button class="seg-btn" data-col="color" onclick="quickSetColor('color')">컬러</button>
+            <button class="seg-btn" data-col="gray" onclick="quickSetColor('gray')">그레이스케일</button>
+            <button class="seg-btn" data-col="mono" onclick="quickSetColor('mono')">흑백</button>
+          </div>
+        </div>
+        <div class="ctrl-unit">
+          <span class="ctrl-label">해상도:</span>
+          <div class="seg-group" id="quick-dpi-group">
+            <button class="seg-btn" data-dpi="150" onclick="quickSetDPI(150)">150</button>
+            <button class="seg-btn" data-dpi="300" onclick="quickSetDPI(300)">300</button>
+            <button class="seg-btn" data-dpi="600" onclick="quickSetDPI(600)">600</button>
+            <button class="seg-btn" data-dpi="1200" onclick="quickSetDPI(1200)">1200 DPI</button>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl-unit">
+        <span class="ctrl-label">활성 프로필:</span>
+        <select id="quick-profile" style="width:195px;padding:6px 9px;" onchange="quickSelectProfile(this.value)"></select>
+      </div>
+    </div>
+
+    <div class="quick-row" style="border-top:1px solid var(--border);padding-top:10px;">
+      <div class="ctrl-group">
+        <label class="ctrl-unit" style="margin:0;font-size:13px;color:var(--text);cursor:pointer;">
+          <input type="checkbox" id="chk-savemode" onchange="toggleSaveMode(this.checked)">
+          <strong>인쇄 시 다른 이름으로 저장 창 띄우기</strong>
+        </label>
+        <span style="color:var(--border);">|</span>
+        <div class="ctrl-unit">
+          <span style="font-size:12px;color:var(--muted);">저장 폴더: <strong id="lbl-savedir" class="mono" style="color:#cbd5e1;">-</strong></span>
+          <button class="sm" onclick="browseSaveDir(true)">폴더 변경...</button>
+        </div>
+      </div>
+      <div class="ctrl-unit">
+        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text);cursor:pointer;">
+          <input type="checkbox" id="chk-combine" onchange="toggleCombine(this.checked)">
+          <strong>병합(합본) 대기 모드</strong>
+        </label>
+        <span id="combine-count" style="font-size:12.5px;color:var(--accent);">대기: 0건</span>
+        <input type="text" id="combine-name" placeholder="합본 파일명 (선택)" style="width:145px;padding:5px 8px;">
+        <button class="sm ok" onclick="mergeCombine()">병합 저장</button>
+        <button class="sm primary" onclick="sendTestPrint()">시험 인쇄</button>
+        <button class="sm warn" onclick="resetSpoolerQueue()" title="인쇄 대기열에서 취소/삭제가 안 될 때 스풀러를 즉시 초기화합니다">대기열 강제취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="history" onclick="showTab('history', this)">변환 기록 · 미리보기</button>
+    <button class="tab" data-tab="printers" onclick="showTab('printers', this)">소프트웨어 IP 프린터 · 드라이버 구성</button>
+    <button class="tab" data-tab="settings" onclick="showTab('settings', this)">상세 변환 · 네트워크 설정</button>
+    <button class="tab" data-tab="manual" onclick="showTab('manual', this)">수동 파일 변환 (.ps/.pcl/.prn/.pdf)</button>
+    <button class="tab" data-tab="logs" onclick="showTab('logs', this)">실시간 로그</button>
+  </div>
+
+  <!-- TAB 1: HISTORY & PREVIEW -->
+  <section id="tab-history" class="card">
+    <div class="inline" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;">최근 수신 · 변환된 인쇄물</h2>
+      <div class="inline">
+        <button class="sm" onclick="refreshAll()">새로고침</button>
+        <button class="sm danger" onclick="clearHistory()">기록 비우기</button>
+      </div>
+    </div>
+    <div id="combine-queue-wrap" class="hidden subbox">
+      <div class="inline" style="justify-content:space-between;">
+        <strong style="font-size:13px;color:#fcd34d;">병합 대기 중인 인쇄물 목록 (순서대로 하나의 문서로 합쳐집니다)</strong>
+        <button class="sm" onclick="clearCombine()">대기열 전체 취소</button>
+      </div>
+      <ul id="combine-queue-list" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>수신 시각</th>
+          <th>문서 제목</th>
+          <th>프린터 / 수신 IP</th>
+          <th>데이터 언어</th>
+          <th>변환 포맷</th>
+          <th>용량</th>
+          <th>동작 · 즉시 재변환</th>
+        </tr>
+      </thead>
+      <tbody id="history-body"></tbody>
+    </table>
+  </section>
+
+  <!-- TAB 2: SOFTWARE IP PRINTER & REAL DRIVER MANAGEMENT -->
+  <section id="tab-printers" class="card hidden">
+    <div class="inline" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;">실제 프린터 드라이버 기반 소프트웨어 IP 프린터 구성</h2>
+      <button class="sm" onclick="loadPrinters()">시스템 상태 새로고침</button>
+    </div>
+
+    <div class="pipeline-box">
+      <span class="pipeline-step">1. 응용프로그램 인쇄</span> ➔
+      <span class="pipeline-step">2. 실제 제조사 PS / PCL 드라이버</span> ➔
+      <span class="pipeline-step">3. Windows 표준 TCP/IP 포트 (IP:9100 / LPR:515)</span> ➔
+      <span class="pipeline-step">4. VPrinter 수신 · PDF / JPG 자동 변환</span>
+    </div>
+
+    <div class="subbox">
+      <h3>새 소프트웨어 IP 프린터 추가 / 재구성</h3>
+      <div class="preset-bar">
+        <button type="button" class="sm preset-btn" onclick="applyPrinterPreset('ps_pdf')">프리셋 1: 고화질 PostScript IP 프린터 (PDF/JPG 공용)</button>
+        <button type="button" class="sm preset-btn" onclick="applyPrinterPreset('jpg_dedicated')">프리셋 2: JPG 이미지 전용 IP 프린터 (독립 IP 자동할당)</button>
+        <button type="button" class="sm preset-btn" onclick="applyPrinterPreset('pcl_laser')">프리셋 3: PCL 레이저 드라이버 IP 프린터</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>등록할 프린터 이름</label>
+          <input type="text" id="inst-name" value="VPrinter Color Laser PS">
+        </div>
+        <div>
+          <label>실제 Windows 프린터 드라이버 선택 ([PS] 또는 [PCL] 권장)</label>
+          <select id="inst-driver"></select>
+        </div>
+        <div>
+          <label>이 프린터 전용 변환 프로필 매핑</label>
+          <select id="inst-profile"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>소프트웨어 프린터 IP 주소</label>
+          <div class="inline" style="flex-wrap:nowrap;">
+            <input type="text" id="inst-ip" value="127.0.0.1">
+            <button type="button" class="sm" style="white-space:nowrap;" onclick="generateDedicatedIP()">독립IP 생성</button>
+          </div>
+          <div id="local-ip-chips" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;"></div>
+        </div>
+        <div>
+          <label>전송 프로토콜</label>
+          <select id="inst-proto" onchange="onProtoChange()">
+            <option value="RAW">RAW (JetDirect / AppSocket — 기본 9100)</option>
+            <option value="LPR">LPR / LPD (RFC 1179 — 기본 515)</option>
+          </select>
+        </div>
+        <div>
+          <label id="lbl-port-or-queue">TCP 포트 번호</label>
+          <input type="number" id="inst-port" value="9100">
+          <input type="text" id="inst-queue" value="lp" class="hidden" placeholder="LPR 큐 이름 (예: lp)">
+        </div>
+      </div>
+
+      <div class="inline" style="justify-content:space-between;margin-top:6px;">
+        <div class="inline">
+          <button class="primary" onclick="installPrinter()">소프트웨어 IP 프린터 구성하기 (UAC 자동 승인)</button>
+          <span id="spooler-info" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+        <div class="inline">
+          <select id="inbox-drv-sel" style="width:240px;"></select>
+          <button class="sm" onclick="installInboxDriver()">Windows 내장 드라이버 설치</button>
+          <button class="sm" onclick="installInfDriver()">외부 .INF 드라이버 파일 등록...</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>현재 시스템 프린터 및 IP 포트 연동 상태</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>프린터 이름</th>
+          <th>연결된 실제 드라이버</th>
+          <th>연결 포트 / IP 주소</th>
+          <th>SNMP 상태</th>
+          <th>전용 출력 프로필</th>
+          <th>동작</th>
+        </tr>
+      </thead>
+      <tbody id="printers-body"></tbody>
+    </table>
+  </section>
+
+  <!-- TAB 3: DETAILED SETTINGS -->
+  <section id="tab-settings" class="card hidden">
+    <h2>프로필 상세 변환 옵션</h2>
+    <div class="row">
+      <div>
+        <label>편집할 프로필 선택</label>
+        <select id="sel-profile" onchange="selectProfile(this.value)"></select>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;">
+        <button onclick="addProfile()">+ 새 프로필 추가</button>
+        <button class="danger" onclick="deleteProfile()">현재 프로필 삭제</button>
+      </div>
+    </div>
+    <hr style="border-color:var(--border);margin:14px 0;">
+    <div class="row">
+      <div><label>프로필 이름</label><input type="text" id="p-name"></div>
+      <div>
+        <label>저장 방식</label>
+        <select id="p-savemode">
+          <option value="ask">인쇄 시마다 다른 이름으로 저장 창 띄우기</option>
+          <option value="auto">지정 폴더에 즉시 자동 저장</option>
+        </select>
+      </div>
+      <div>
+        <label>기본 저장 폴더 (변수: {YYYY}, {MM}, {DD}, {DOC}, {PRINTER})</label>
+        <div class="inline" style="flex-wrap:nowrap;">
+          <input type="text" id="p-savedir">
+          <button type="button" class="sm" style="white-space:nowrap;" onclick="browseProfileDir()">찾아보기</button>
+        </div>
+      </div>
+      <div><label>파일명 템플릿 (예: {DOC} 또는 {YYYY}{MM}{DD}_{DOC})</label><input type="text" id="p-tmpl"></div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>출력 파일 포맷</label>
+        <select id="p-format">
+          <option value="pdf">PDF 문서 (표준 벡터 고화질)</option>
+          <option value="jpg">JPG 이미지</option>
+          <option value="png">PNG 무손실 이미지</option>
+          <option value="pdf_image">이미지 PDF (래스터 스캔본 형태)</option>
+          <option value="pdf_and_jpg">PDF + JPG 이미지 동시 생성</option>
+          <option value="tiff">멀티페이지 TIFF</option>
+          <option value="bmp">BMP 비트맵</option>
+        </select>
+      </div>
+      <div>
+        <label>색상 모드</label>
+        <select id="p-colormode">
+          <option value="color">원본 컬러 (직인·바코드 선명 보존)</option>
+          <option value="gray">그레이스케일 (회색조)</option>
+          <option value="mono">흑백 (1-bit 문서용)</option>
+        </select>
+      </div>
+      <div>
+        <label>다중 페이지 이미지 저장 방식 (JPG/PNG 변환 시)</label>
+        <select id="p-pagemode">
+          <option value="separate">페이지별 개별 이미지 파일 (문서_p001.jpg ...)</option>
+          <option value="merge_vertical">세로로 이어붙여 단일 긴 이미지로 합본 저장</option>
+          <option value="subfolder">문서명 하위 폴더를 만들어 페이지별 저장</option>
+          <option value="zip">하나의 .ZIP 압축 파일로 묶어 저장</option>
+        </select>
+      </div>
+      <div>
+        <label>출력 해상도 (72 ~ 1200 DPI 직접 입력 또는 선택)</label>
+        <div class="inline" style="flex-wrap:nowrap;">
+          <input type="number" id="p-dpi" min="72" max="1200" step="1">
+          <button type="button" class="sm" onclick="document.getElementById('p-dpi').value=300">300</button>
+          <button type="button" class="sm" onclick="document.getElementById('p-dpi').value=600">600</button>
+          <button type="button" class="sm primary" onclick="document.getElementById('p-dpi').value=1200">1200</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div><label>JPG 화질 (1~100, 권장 92~95)</label><input type="number" id="p-jpegq" min="1" max="100"></div>
+      <div>
+        <label>페이지 회전</label>
+        <select id="p-rotate">
+          <option value="0">0° (원본 유지)</option>
+          <option value="90">90° 회전</option>
+          <option value="180">180° 회전</option>
+          <option value="270">270° 회전</option>
+        </select>
+      </div>
+      <div><label>PDF 열기 비밀번호 (선택 사항)</label><input type="password" id="p-pwd" placeholder="비워두면 암호화 안 함"></div>
+    </div>
+
+    <div class="inline" style="margin-bottom:14px;gap:14px;">
+      <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);"><input type="checkbox" id="p-playsound"> 완료 시 띵똥 알림음 재생</label>
+      <button type="button" class="sm" onclick="testSound()">알림음 테스트</button>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);"><input type="checkbox" id="c-balloon"> 트레이 풍선 알림 표시</label>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);"><input type="checkbox" id="p-autoopen"> 변환 완료 후 파일 자동 열기</label>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);"><input type="checkbox" id="p-keepmeta"> 원본 문서 제목·작성자 메타데이터 유지</label>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--text);"><input type="checkbox" id="p-keepraw"> 원본 스풀(.prn) 함께 백업</label>
+    </div>
+
+    <hr style="border-color:var(--border);margin:14px 0;">
+    <h2>소프트웨어 IP 프린터 수신 네트워크 및 변환 엔진</h2>
+    <div class="row">
+      <div>
+        <label>RAW 프린터 수신 바인드 주소 (0.0.0.0:9100 권장: 모든 로컬·가상 IP 수신)</label>
+        <input type="text" id="c-listen" placeholder="0.0.0.0:9100">
+      </div>
+      <div>
+        <label>LPR / LPD (RFC 1179) 수신 서버</label>
+        <div class="inline" style="flex-wrap:nowrap;">
+          <label style="margin:0;white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--text);"><input type="checkbox" id="c-lpden"> 사용</label>
+          <input type="text" id="c-lpdaddr" placeholder="0.0.0.0:515">
+        </div>
+      </div>
+      <div>
+        <label>SNMP 프린터 온라인 상태 응답기 (UDP 161, 선택)</label>
+        <div class="inline" style="flex-wrap:nowrap;">
+          <label style="margin:0;white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--text);"><input type="checkbox" id="c-snmpen"> 사용</label>
+          <input type="text" id="c-snmpaddr" placeholder="0.0.0.0:161">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Ghostscript 실행 파일 (비워두면 자동 탐색)</label><input type="text" id="c-gs" placeholder="자동 탐색 (gswin64c.exe)"></div>
+      <div><label>GhostPCL 실행 파일 (비워두면 자동 탐색)</label><input type="text" id="c-gpcl" placeholder="자동 탐색 (gpcl6win64.exe)"></div>
+    </div>
+    <button class="primary" onclick="saveConfig()">모든 설정 저장 및 즉시 적용</button>
+  </section>
+
+  <!-- TAB 4: MANUAL FILE CONVERT -->
+  <section id="tab-manual" class="card hidden">
+    <h2>수동 프린터 스풀 파일 변환 (.ps / .pcl / .prn / .pdf)</h2>
+    <p style="font-size:13px;color:var(--muted);">보관 중인 PostScript(.ps), PCL(.pcl), 프린터 스풀(.prn), PDF 파일을 끌어다 놓으면 현재 상단에 선택된 포맷(PDF / JPG / PNG 등)으로 즉시 변환합니다.</p>
+    <div id="manual-dropzone" class="dropzone" onclick="document.getElementById('manual-file').click()">
+      이곳을 클릭하거나 <strong>.ps, .pcl, .prn, .pdf</strong> 파일을 마우스로 끌어다 놓으세요
+      <input type="file" id="manual-file" class="hidden" onchange="uploadManual(this.files[0])">
+    </div>
+    <div id="manual-result" style="margin-top:12px;font-size:13px;"></div>
+  </section>
+
+  <!-- TAB 5: LIVE LOGS -->
+  <section id="tab-logs" class="card hidden">
+    <div class="inline" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;">실시간 IP 프린터 수신 · 변환 로그</h2>
+      <div class="inline">
+        <button class="sm" onclick="loadLogs()">새로고침</button>
+        <button class="sm danger" onclick="clearLogs()">로그 비우기</button>
+      </div>
+    </div>
+    <div id="log-box" class="log-box"></div>
+  </section>
+</div>
+
+<!-- DOCUMENT PREVIEW MODAL -->
+<div id="preview-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closePreview()">
+  <div class="modal">
+    <div class="modal-header">
+      <strong id="prev-title" style="font-size:14px;">문서 미리보기</strong>
+      <div class="inline">
+        <button class="sm" onclick="stepPreview(-1)">◀ 이전</button>
+        <span id="prev-page-label" style="font-size:12.5px;color:var(--muted);">1 / 1</span>
+        <button class="sm" onclick="stepPreview(1)">다음 ▶</button>
+        <button class="sm danger" onclick="closePreview()">닫기</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="prev-img" alt="페이지 미리보기">
+    </div>
+    <div class="modal-footer">
+      <span style="font-size:12px;color:var(--muted);">이 문서를 다시 인쇄하지 않고 다른 형식으로 즉시 내보내기:</span>
+      <div class="inline">
+        <button class="sm ok" onclick="reExportCurrent('pdf','separate')">PDF로 저장</button>
+        <button class="sm primary" onclick="reExportCurrent('jpg','separate')">JPG(페이지별) 저장</button>
+        <button class="sm primary" onclick="reExportCurrent('jpg','merge_vertical')">JPG(세로 합본) 저장</button>
+        <button class="sm" onclick="reExportCurrent('png','separate')">PNG 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let currentCfg = null;
+let lastHistory = [];
+let lastCombineItems = [];
+let lastSystem = null;
+let previewState = { id: '', page: 1, total: 1, title: '' };
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', 3400);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('section.card').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + id).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id === 'printers') loadPrinters();
+  if (id === 'logs') loadLogs();
+}
+
+async function api(url, opts) {
+  const reqOpts = Object.assign({}, opts || {});
+  const headers = Object.assign({}, reqOpts.headers || {});
+  headers['X-VPrinter-Request'] = '1';
+  reqOpts.headers = headers;
+  const res = await fetch(url, reqOpts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function fmtBytes(n) {
+  if (!n) return '-';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n/1024).toFixed(1) + ' KB';
+  return (n/1048576).toFixed(2) + ' MB';
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadStatus() {
+  const st = await api('/api/status');
+  const bTcp = document.getElementById('badge-tcp');
+  bTcp.textContent = st.tcp.listening ? (`RAW ${st.tcp.listen_addr} (${st.tcp.total_jobs}건)`) : 'RAW 중지됨';
+  bTcp.className = 'badge ' + (st.tcp.listening ? 'ok' : 'err');
+
+  const bLpd = document.getElementById('badge-lpd');
+  if (st.lpd && st.lpd.listening) {
+    bLpd.textContent = `LPR ${st.lpd.listen_addr}`;
+    bLpd.className = 'badge ok';
+  } else if (st.lpd && st.lpd.enabled) {
+    bLpd.textContent = 'LPR 대기(권한/포트 확인)';
+    bLpd.className = 'badge warn';
+  } else {
+    bLpd.textContent = 'LPR 꺼짐';
+    bLpd.className = 'badge';
+  }
+
+  const bGs = document.getElementById('badge-gs');
+  bGs.textContent = st.tools.ghostscript_ok ? 'Ghostscript: 정상' : 'Ghostscript: 미감지';
+  bGs.className = 'badge ' + (st.tools.ghostscript_ok ? 'ok' : 'err');
+
+  const bGpcl = document.getElementById('badge-gpcl');
+  bGpcl.textContent = st.tools.ghostpcl_ok ? 'GhostPCL: 정상' : 'GhostPCL: 선택';
+  bGpcl.className = 'badge ' + (st.tools.ghostpcl_ok ? 'ok' : 'warn');
+
+  const ap = st.active_profile || {};
+  document.querySelectorAll('#quick-fmt-group .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.fmt === (ap.output_format || 'pdf'));
+  });
+  document.querySelectorAll('#quick-color-group .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.col === (ap.color_mode || 'color'));
+  });
+  document.querySelectorAll('#quick-dpi-group .seg-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.dpi, 10) === (ap.dpi || 600));
+  });
+  document.getElementById('chk-savemode').checked = (ap.save_mode || 'ask') === 'ask';
+  document.getElementById('lbl-savedir').textContent = ap.save_dir || '-';
+  document.getElementById('chk-combine').checked = !!st.combine_mode;
+  document.getElementById('combine-count').textContent = `대기: ${st.combine_count}건`;
+}
+
+async function quickSetFormat(fmt) {
+  try {
+    await api('/api/quick/format', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({format: fmt}) });
+    await loadConfig();
+    await loadStatus();
+    toast(`출력 포맷이 [${fmt.toUpperCase()}]로 전환되었습니다.`);
+  } catch (e) { toast(e.message); }
+}
+
+async function quickSetColor(col) {
+  try {
+    await api('/api/quick/color', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({color_mode: col}) });
+    await loadConfig();
+    await loadStatus();
+    toast(`색상 모드가 변경되었습니다.`);
+  } catch (e) { toast(e.message); }
+}
+
+async function quickSetDPI(dpi) {
+  try {
+    await api('/api/quick/dpi', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({dpi}) });
+    await loadConfig();
+    await loadStatus();
+    toast(`출력 해상도가 ${dpi} DPI로 설정되었습니다.`);
+  } catch (e) { toast(e.message); }
+}
+
+async function quickSelectProfile(id) {
+  try {
+    await api('/api/quick/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({profile_id: id}) });
+    await loadConfig();
+    await loadStatus();
+    toast('활성 프로필이 전환되었습니다.');
+  } catch (e) { toast(e.message); }
+}
+
+async function browseSaveDir(applyNow) {
+  try {
+    const res = await api('/api/system/browse-folder', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({apply: !!applyNow}) });
+    if (res.cancelled || !res.path) return;
+    await loadConfig();
+    await loadStatus();
+    toast('저장 폴더가 변경되었습니다: ' + res.path);
+  } catch (e) { toast(e.message); }
+}
+
+async function browseProfileDir() {
+  try {
+    const res = await api('/api/system/browse-folder', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({apply: false}) });
+    if (!res.cancelled && res.path) {
+      document.getElementById('p-savedir').value = res.path;
+    }
+  } catch (e) { toast(e.message); }
+}
+
+async function loadHistory() {
+  const [hist, comb] = await Promise.all([api('/api/history'), api('/api/combine')]);
+  lastHistory = hist || [];
+  lastCombineItems = (comb && comb.items) || [];
+  const wrap = document.getElementById('combine-queue-wrap');
+  const qList = document.getElementById('combine-queue-list');
+  if (lastCombineItems.length > 0) {
+    wrap.classList.remove('hidden');
+    qList.innerHTML = lastCombineItems.map((it, idx) =>
+      `<li style="margin-bottom:4px;">#${idx+1} <strong>${esc(it.job_name)}</strong> (${fmtBytes(it.size_bytes)}, ${esc(it.added_at)}) ` +
+      `<button class="sm danger" onclick="removeCombineItemByIdx(${idx})">제외</button></li>`
+    ).join('');
+  } else {
+    wrap.classList.add('hidden');
+  }
+
+  const tbody = document.getElementById('history-body');
+  if (lastHistory.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:24px;">아직 수신된 인쇄 데이터가 없습니다. 상단 <strong>[시험 인쇄]</strong>를 누르거나 Windows 인쇄 창에서 구성된 IP 프린터로 인쇄해 보세요.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = lastHistory.map((h, idx) => {
+    const firstFile = (h.output_files && h.output_files[0]) || '';
+    const fileCount = (h.output_files && h.output_files.length) || 0;
+    const prnInfo = [h.printer_name, h.source_ip, h.protocol].filter(Boolean).join(' · ') || '-';
+    const pagesBadge = h.page_count ? ` (${h.page_count}p)` : '';
+    const canPreview = h.status === 'ok' && (h.cached_pdf || firstFile);
+    let actions = '';
+    if (canPreview) {
+      actions += `<button class="sm primary" onclick="openPreview(${idx})">미리보기</button> `;
+    }
+    if (firstFile) {
+      actions += `<button class="sm" onclick="openHistoryFile(${idx}, false)">열기</button> `;
+      actions += `<button class="sm" onclick="openHistoryFile(${idx}, true)">폴더</button> `;
+    }
+    if (h.cached_pdf || (firstFile && firstFile.toLowerCase().endsWith('.pdf'))) {
+      actions += `<button class="sm ok" title="다시 인쇄하지 않고 즉시 JPG 이미지로 추가 변환" onclick="quickReExportByIdx(${idx},'jpg')">JPG변환</button> `;
+      actions += `<button class="sm" title="다시 인쇄하지 않고 즉시 PDF로 추가 변환" onclick="quickReExportByIdx(${idx},'pdf')">PDF변환</button>`;
+    }
+    if (!actions && h.error_msg) {
+      actions = `<span style="color:var(--err);font-size:12px;">${esc(h.error_msg)}</span>`;
+    } else if (actions) {
+      actions = `<div class="action-bar">${actions}</div>`;
+    }
+    const extraFiles = fileCount > 1 ? ` <span style="color:var(--muted);font-size:11px;">외 ${fileCount-1}개</span>` : '';
+    return `<tr>
+      <td class="nowrap">${esc(h.timestamp)}</td>
+      <td title="${esc(firstFile)}"><strong>${esc(h.job_name)}</strong>${extraFiles}</td>
+      <td class="nowrap" style="font-size:12px;color:#cbd5e1;">${esc(prnInfo)}</td>
+      <td class="nowrap"><span class="mono">${esc(h.language)}</span></td>
+      <td class="nowrap"><strong>${esc((h.format || '').toUpperCase())}</strong>${esc(pagesBadge)}</td>
+      <td class="nowrap">${fmtBytes(h.size_bytes)}</td>
+      <td class="nowrap">${actions || esc(h.status)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openPreview(idx) {
+  const h = lastHistory[idx];
+  if (!h) return;
+  previewState = {
+    id: h.id,
+    page: 1,
+    total: Math.max(1, h.page_count || 1),
+    title: h.job_name || '문서 미리보기'
+  };
+  document.getElementById('preview-modal').classList.remove('hidden');
+  updatePreviewFrame();
+}
+
+function updatePreviewFrame() {
+  document.getElementById('prev-title').textContent = previewState.title;
+  document.getElementById('prev-page-label').textContent = `${previewState.page} / ${previewState.total} 페이지`;
+  document.getElementById('prev-img').src = `/api/history/preview?id=${encodeURIComponent(previewState.id)}&page=${previewState.page}&t=${Date.now()}`;
+}
+
+function stepPreview(delta) {
+  const next = previewState.page + delta;
+  if (next < 1 || next > previewState.total) return;
+  previewState.page = next;
+  updatePreviewFrame();
+}
+
+function closePreview() {
+  document.getElementById('preview-modal').classList.add('hidden');
+  document.getElementById('prev-img').src = '';
+}
+
+async function quickReExport(id, fmt, pageMode) {
+  try {
+    toast(`${fmt.toUpperCase()} 재변환 진행 중...`);
+    const item = await api('/api/history/reexport', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id, format: fmt, image_page_mode: pageMode || '' })
+    });
+    await refreshAll();
+    toast(`변환 완료: ${(item.output_files && item.output_files[0]) || fmt}`);
+  } catch (e) { toast('재변환 실패: ' + e.message); }
+}
+
+function quickReExportByIdx(idx, fmt, pageMode) {
+  const h = lastHistory[idx];
+  if (h) quickReExport(h.id, fmt, pageMode);
+}
+
+function reExportCurrent(fmt, pageMode) {
+  if (!previewState.id) return;
+  quickReExport(previewState.id, fmt, pageMode);
+}
+
+function openHistoryFile(idx, reveal) {
+  const item = lastHistory[idx];
+  const file = item && item.output_files && item.output_files[0];
+  if (file) openFile(file, reveal);
+}
+
+async function loadConfig() {
+  currentCfg = await api('/api/config');
+  renderConfigForm();
+}
+
+function renderConfigForm() {
+  if (!currentCfg) return;
+  const profOpts = currentCfg.profiles.map(p =>
+    `<option value="${esc(p.id)}" ${p.id === currentCfg.active_profile ? 'selected' : ''}>${esc(p.name)}</option>`
+  ).join('');
+  document.getElementById('sel-profile').innerHTML = profOpts;
+  document.getElementById('quick-profile').innerHTML = profOpts;
+
+  const instProf = document.getElementById('inst-profile');
+  if (instProf) {
+    instProf.innerHTML = `<option value="">(상단 현재 활성 프로필 자동 따름)</option>` +
+      currentCfg.profiles.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  }
+
+  const p = currentCfg.profiles.find(x => x.id === currentCfg.active_profile) || currentCfg.profiles[0];
+  document.getElementById('p-name').value = p.name || '';
+  document.getElementById('p-savemode').value = p.save_mode || 'ask';
+  document.getElementById('p-savedir').value = p.save_dir || '';
+  document.getElementById('p-tmpl').value = p.file_template || '{DOC}';
+  document.getElementById('p-format').value = p.output_format || 'pdf';
+  document.getElementById('p-colormode').value = p.color_mode || 'color';
+  document.getElementById('p-pagemode').value = p.image_page_mode || 'separate';
+  document.getElementById('p-dpi').value = p.dpi || 300;
+  document.getElementById('p-jpegq').value = p.jpeg_quality || 92;
+  document.getElementById('p-rotate').value = String(p.page_rotate || 0);
+  document.getElementById('p-pwd').value = p.pdf_password || '';
+  document.getElementById('p-playsound').checked = p.play_sound !== false;
+  document.getElementById('c-balloon').checked = currentCfg.tray_balloon !== false;
+  document.getElementById('p-keepmeta').checked = !!p.keep_metadata;
+  document.getElementById('p-autoopen').checked = !!p.auto_open;
+  document.getElementById('p-keepraw').checked = !!p.keep_raw_spool;
+
+  document.getElementById('c-listen').value = currentCfg.listen_addr || '0.0.0.0:9100';
+  document.getElementById('c-lpden').checked = !!currentCfg.lpd_enabled;
+  document.getElementById('c-lpdaddr').value = currentCfg.lpd_addr || '0.0.0.0:515';
+  document.getElementById('c-snmpen').checked = !!currentCfg.snmp_enabled;
+  document.getElementById('c-snmpaddr').value = currentCfg.snmp_addr || '0.0.0.0:161';
+  document.getElementById('c-gs').value = currentCfg.ghostscript_exe || '';
+  document.getElementById('c-gpcl').value = currentCfg.ghostpcl_exe || '';
+}
+
+function syncFormToActiveProfile() {
+  if (!currentCfg) return;
+  const p = currentCfg.profiles.find(x => x.id === currentCfg.active_profile);
+  if (!p) return;
+  p.name = document.getElementById('p-name').value;
+  p.save_mode = document.getElementById('p-savemode').value;
+  p.save_dir = document.getElementById('p-savedir').value;
+  p.file_template = document.getElementById('p-tmpl').value;
+  p.output_format = document.getElementById('p-format').value;
+  p.color_mode = document.getElementById('p-colormode').value;
+  p.image_page_mode = document.getElementById('p-pagemode').value;
+  p.dpi = parseInt(document.getElementById('p-dpi').value, 10) || 300;
+  p.jpeg_quality = parseInt(document.getElementById('p-jpegq').value, 10) || 92;
+  p.page_rotate = parseInt(document.getElementById('p-rotate').value, 10) || 0;
+  p.pdf_password = document.getElementById('p-pwd').value;
+  p.play_sound = document.getElementById('p-playsound').checked;
+  p.keep_metadata = document.getElementById('p-keepmeta').checked;
+  p.auto_open = document.getElementById('p-autoopen').checked;
+  p.keep_raw_spool = document.getElementById('p-keepraw').checked;
+
+  currentCfg.tray_balloon = document.getElementById('c-balloon').checked;
+  currentCfg.listen_addr = document.getElementById('c-listen').value.trim() || '0.0.0.0:9100';
+  currentCfg.lpd_enabled = document.getElementById('c-lpden').checked;
+  currentCfg.lpd_addr = document.getElementById('c-lpdaddr').value.trim() || '0.0.0.0:515';
+  currentCfg.snmp_enabled = document.getElementById('c-snmpen').checked;
+  currentCfg.snmp_addr = document.getElementById('c-snmpaddr').value.trim() || '0.0.0.0:161';
+  currentCfg.ghostscript_exe = document.getElementById('c-gs').value.trim();
+  currentCfg.ghostpcl_exe = document.getElementById('c-gpcl').value.trim();
+}
+
+function selectProfile(id) {
+  syncFormToActiveProfile();
+  currentCfg.active_profile = id;
+  renderConfigForm();
+}
+
+function addProfile() {
+  syncFormToActiveProfile();
+  const id = 'prof_' + Date.now();
+  const cur = currentCfg.profiles.find(x => x.id === currentCfg.active_profile) || currentCfg.profiles[0];
+  currentCfg.profiles.push({ ...cur, id, name: '사용자 프로필 ' + (currentCfg.profiles.length + 1) });
+  currentCfg.active_profile = id;
+  renderConfigForm();
+}
+
+function deleteProfile() {
+  if (!currentCfg || currentCfg.profiles.length <= 1) {
+    toast('최소 1개의 프로필은 유지해야 합니다.');
+    return;
+  }
+  currentCfg.profiles = currentCfg.profiles.filter(x => x.id !== currentCfg.active_profile);
+  currentCfg.active_profile = currentCfg.profiles[0].id;
+  renderConfigForm();
+}
+
+async function saveConfig() {
+  try {
+    syncFormToActiveProfile();
+    currentCfg = await api('/api/config', {
+      method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(currentCfg)
+    });
+    renderConfigForm();
+    await loadStatus();
+    toast('설정 저장 및 네트워크 리스너 동기화가 완료되었습니다.');
+  } catch (e) { toast('저장 실패: ' + e.message); }
+}
+
+async function toggleSaveMode(ask) {
+  try {
+    const mode = ask ? 'ask' : 'auto';
+    await api('/api/save-mode', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({save_mode: mode}) });
+    await loadConfig();
+    await loadStatus();
+    toast(ask ? '인쇄 시 다른 이름으로 저장 대화상자를 띄웁니다.' : '지정된 폴더에 즉시 자동 저장합니다.');
+  } catch (e) { toast(e.message); }
+}
+
+async function testSound() {
+  try {
+    await api('/api/test-sound', { method:'POST' });
+    toast('띵똥 알림음을 재생했습니다.');
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleCombine(enabled) {
+  try {
+    await api('/api/combine/toggle', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({enabled}) });
+    await refreshAll();
+    toast(enabled ? '병합 모드가 켜졌습니다. 이후 인쇄물이 대기열에 쌓입니다.' : '병합 모드가 꺼졌습니다.');
+  } catch (e) { toast(e.message); }
+}
+
+async function mergeCombine() {
+  try {
+    const name = document.getElementById('combine-name').value.trim();
+    await api('/api/combine/merge', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name}) });
+    document.getElementById('combine-name').value = '';
+    await refreshAll();
+    toast('대기열 문서 병합 저장이 완료되었습니다.');
+  } catch (e) { toast('병합 실패: ' + e.message); }
+}
+
+async function clearCombine() {
+  await api('/api/combine/clear', { method:'POST' });
+  await refreshAll();
+  toast('병합 대기열을 비웠습니다.');
+}
+
+function removeCombineItemByIdx(idx) {
+  const it = lastCombineItems[idx];
+  if (it) removeCombineItem(it.id);
+}
+
+async function removeCombineItem(id) {
+  await api('/api/combine?id=' + encodeURIComponent(id), { method:'DELETE' });
+  await refreshAll();
+}
+
+async function sendTestPrint() {
+  try {
+    await api('/api/test-print', { method:'POST' });
+    toast('시험 인쇄 데이터를 IP 프린터 서버로 전송했습니다.');
+    setTimeout(refreshAll, 900);
+  } catch (e) { toast('실패: ' + e.message); }
+}
+
+function onProtoChange() {
+  const proto = document.getElementById('inst-proto').value;
+  const portEl = document.getElementById('inst-port');
+  const queueEl = document.getElementById('inst-queue');
+  const lbl = document.getElementById('lbl-port-or-queue');
+  if (proto === 'LPR') {
+    lbl.textContent = 'LPR 큐 이름 (기본 lp, 포트 515)';
+    portEl.classList.add('hidden');
+    queueEl.classList.remove('hidden');
+  } else {
+    lbl.textContent = 'TCP 포트 번호';
+    portEl.classList.remove('hidden');
+    queueEl.classList.add('hidden');
+  }
+}
+
+async function generateDedicatedIP() {
+  try {
+    const res = await api('/api/system/generate-ip');
+    if (res.ip) {
+      document.getElementById('inst-ip').value = res.ip;
+      toast(`독립 루프백 가상 IP(${res.ip})가 지정되었습니다.`);
+    }
+  } catch (e) { toast(e.message); }
+}
+
+async function applyPrinterPreset(kind) {
+  if (!lastSystem) await loadPrinters();
+  const details = (lastSystem && lastSystem.driver_details) || [];
+  const psDrv = details.find(d => d.driver_type === 'PS');
+  const pclDrv = details.find(d => d.driver_type === 'PCL');
+
+  if (kind === 'ps_pdf') {
+    document.getElementById('inst-name').value = 'VPrinter Color Laser PS';
+    document.getElementById('inst-driver').value = psDrv ? psDrv.name : '';
+    document.getElementById('inst-ip').value = '127.0.0.1';
+    document.getElementById('inst-proto').value = 'RAW';
+    document.getElementById('inst-port').value = '9100';
+    document.getElementById('inst-profile').value = '';
+    onProtoChange();
+    toast('고화질 PostScript IP 프린터 프리셋이 입력되었습니다.');
+  } else if (kind === 'jpg_dedicated') {
+    const res = await api('/api/system/generate-ip');
+    document.getElementById('inst-name').value = 'VPrinter JPG Image Printer';
+    document.getElementById('inst-driver').value = psDrv ? psDrv.name : (pclDrv ? pclDrv.name : '');
+    document.getElementById('inst-ip').value = res.ip || '127.24.10.20';
+    document.getElementById('inst-proto').value = 'RAW';
+    document.getElementById('inst-port').value = '9100';
+    document.getElementById('inst-profile').value = 'jpg-high';
+    onProtoChange();
+    toast('JPG 전용 독립 IP 프린터 프리셋이 입력되었습니다.');
+  } else if (kind === 'pcl_laser') {
+    document.getElementById('inst-name').value = 'VPrinter Laser PCL';
+    document.getElementById('inst-driver').value = pclDrv ? pclDrv.name : '';
+    document.getElementById('inst-ip').value = '127.0.0.1';
+    document.getElementById('inst-proto').value = 'RAW';
+    document.getElementById('inst-port').value = '9100';
+    document.getElementById('inst-profile').value = '';
+    onProtoChange();
+    toast('PCL 레이저 IP 프린터 프리셋이 입력되었습니다.');
+  }
+}
+
+function driverBadgeHTML(dtype) {
+  if (dtype === 'PS') return '<span class="pill-tag pill-ps">PS 권장</span>';
+  if (dtype === 'PCL') return '<span class="pill-tag pill-pcl">PCL 호환</span>';
+  return '<span class="pill-tag pill-other">기타</span>';
+}
+
+async function loadPrinters() {
+  try {
+    const info = await api('/api/system/printers');
+    lastSystem = info;
+    document.getElementById('spooler-info').textContent =
+      `Spooler: ${info.spooler_status} · ${info.is_admin ? '관리자 권한 실행 중' : '일반 권한 (구성 시 Windows UAC 자동 요청)'}`;
+
+    const drvSel = document.getElementById('inst-driver');
+    const details = info.driver_details || [];
+    drvSel.innerHTML = '<option value="">(시스템 최적 PS/PCL 드라이버 자동 선택)</option>' +
+      details.map(d => {
+        const tag = d.driver_type === 'PS' ? '[PS 권장] ' : (d.driver_type === 'PCL' ? '[PCL 호환] ' : '[기타/비권장] ');
+        return `<option value="${esc(d.name)}">${esc(tag + d.name)}</option>`;
+      }).join('');
+
+    const inboxSel = document.getElementById('inbox-drv-sel');
+    inboxSel.innerHTML = (info.inbox_drivers || []).map(d =>
+      `<option value="${esc(d.name)}">[${esc(d.driver_type)}] ${esc(d.name)}</option>`
+    ).join('');
+
+    const chips = document.getElementById('local-ip-chips');
+    chips.innerHTML = (info.local_ips || []).map((ip, idx) =>
+      `<button type="button" class="sm ghost" style="padding:2px 7px;font-size:11px;" onclick="selectLocalIP(${idx})">${esc(ip)}</button>`
+    ).join('');
+
+    const prnProfiles = info.printer_profiles || {};
+    const profiles = (currentCfg && currentCfg.profiles) || [];
+    const tbody = document.getElementById('printers-body');
+    const list = info.printers || [];
+
+    tbody.innerHTML = list.map((p, idx) => {
+      const portLabel = p.is_ip_printer
+        ? `<span class="mono">${esc(p.host_ip)}:${p.port_number || 9100} (${esc(p.protocol || 'RAW')})</span>`
+        : `<span class="mono" style="color:var(--muted);">${esc(p.port_name)}</span>`;
+
+      let snmpCell = '-';
+      if (p.is_ip_printer) {
+        snmpCell = p.snmp_enabled
+          ? `<span style="color:var(--warn);font-size:11.5px;">켜짐(오프라인 주의)</span> <button class="sm warn" onclick="fixPortSNMPByIdx(${idx})">SNMP 끄기</button>`
+          : `<span style="color:var(--ok);font-size:11.5px;">안전 (OFF)</span>`;
+      }
+
+      let profCell = '-';
+      if (p.is_ip_printer) {
+        const bound = prnProfiles[p.name] || '';
+        profCell = `<select style="padding:4px 6px;font-size:12px;" onchange="bindPrinterProfile(${idx}, this.value)">` +
+          `<option value="" ${bound===''?'selected':''}>(상단 활성 프로필 따름)</option>` +
+          profiles.map(pr => `<option value="${esc(pr.id)}" ${bound===pr.id?'selected':''}>${esc(pr.name)}</option>`).join('') +
+          `</select>`;
+      }
+
+      let btns = '';
+      if (p.is_ip_printer) {
+        btns += `<button class="sm primary" onclick="winTestPrint(${idx})" title="실제 설치된 Windows 드라이버를 거쳐 시험 인쇄">드라이버 시험인쇄</button> `;
+        btns += `<button class="sm danger" onclick="uninstallPrinterByIdx(${idx})">제거</button>`;
+      } else {
+        btns = `<span style="color:var(--muted);font-size:11.5px;">로컬/기타 포트</span>`;
+      }
+
+      return `<tr>
+        <td><strong>${esc(p.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(p.status)}</div></td>
+        <td class="nowrap">${driverBadgeHTML(p.driver_type)} ${esc(p.driver_name)}</td>
+        <td class="nowrap">${portLabel}</td>
+        <td class="nowrap">${snmpCell}</td>
+        <td class="nowrap">${profCell}</td>
+        <td class="nowrap"><div class="action-bar">${btns}</div></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="color:var(--muted);text-align:center;">프린터 목록을 불러오지 못했습니다.</td></tr>';
+  } catch (e) { toast(e.message); }
+}
+
+async function bindPrinterProfile(idx, profileID) {
+  const p = lastSystem && lastSystem.printers && lastSystem.printers[idx];
+  if (!p) return;
+  try {
+    await api('/api/system/printer-profile', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ key: p.name, profile_id: profileID })
+    });
+    toast(`'${p.name}' 프린터 출력 프로필이 지정되었습니다.`);
+  } catch (e) { toast(e.message); }
+}
+
+async function winTestPrint(idx) {
+  const p = lastSystem && lastSystem.printers && lastSystem.printers[idx];
+  if (!p) return;
+  try {
+    await api('/api/system/windows-test-print', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ printer_name: p.name })
+    });
+    toast(`'${p.name}' 실제 드라이버 시험 인쇄를 요청했습니다.`);
+    setTimeout(refreshAll, 2000);
+  } catch (e) { toast(e.message); }
+}
+
+function selectLocalIP(idx) {
+  const ips = (lastSystem && lastSystem.local_ips) || [];
+  if (ips[idx]) document.getElementById('inst-ip').value = ips[idx];
+}
+
+function fixPortSNMPByIdx(idx) {
+  const p = lastSystem && lastSystem.printers && lastSystem.printers[idx];
+  if (p && p.port_name) fixPortSNMP(p.port_name);
+}
+
+async function fixPortSNMP(portName) {
+  try {
+    await api('/api/system/fix-snmp', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ port_name: portName })
+    });
+    toast('포트 SNMP 비활성화 및 스풀러 재시작이 완료되었습니다.');
+    loadPrinters();
+  } catch (e) { toast(e.message); }
+}
+
+async function resetSpoolerQueue() {
+  if (!confirm('Windows 인쇄 대기열에 멈춰 있는 모든 인쇄 작업을 강제 삭제하고 스풀러를 재시작할까요?')) return;
+  try {
+    await api('/api/system/reset-spooler', { method: 'POST' });
+    toast('인쇄 대기열 강제 초기화가 완료되었습니다.');
+    loadPrinters();
+  } catch (e) { toast(e.message); }
+}
+
+async function installInboxDriver() {
+  const name = document.getElementById('inbox-drv-sel').value;
+  if (!name) return;
+  try {
+    toast(`'${name}' 드라이버 설치 중...`);
+    await api('/api/system/install-driver', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ driver_name: name })
+    });
+    toast(`'${name}' 설치가 완료되었습니다.`);
+    await loadPrinters();
+    document.getElementById('inst-driver').value = name;
+  } catch (e) { toast(e.message); }
+}
+
+async function installInfDriver() {
+  try {
+    const res = await api('/api/system/browse-inf', { method: 'POST' });
+    if (res.cancelled || !res.path) return;
+    toast('INF 드라이버 패키지를 Windows DriverStore에 등록 중...');
+    await api('/api/system/install-driver', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ inf_path: res.path })
+    });
+    toast('INF 드라이버 패키지 등록 완료! 이제 프린터 구성 시 드라이버를 선택할 수 있습니다.');
+    loadPrinters();
+  } catch (e) { toast(e.message); }
+}
+
+async function installPrinter() {
+  try {
+    const proto = document.getElementById('inst-proto').value;
+    const req = {
+      printer_name: document.getElementById('inst-name').value.trim(),
+      driver_name: document.getElementById('inst-driver').value,
+      host_ip: document.getElementById('inst-ip').value.trim() || '127.0.0.1',
+      protocol: proto,
+      port_number: proto === 'LPR' ? 515 : (parseInt(document.getElementById('inst-port').value, 10) || 9100),
+      queue_name: document.getElementById('inst-queue').value.trim() || 'lp',
+      profile_id: document.getElementById('inst-profile').value
+    };
+    toast('소프트웨어 IP 프린터 구성을 진행합니다...');
+    await api('/api/system/install-printer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(req) });
+    toast(`IP 프린터 '${req.printer_name}' 구성이 완료되었습니다!`);
+    loadPrinters();
+  } catch (e) { toast(e.message); }
+}
+
+function uninstallPrinterByIdx(idx) {
+  const p = lastSystem && lastSystem.printers && lastSystem.printers[idx];
+  if (p) uninstallPrinter(p.name);
+}
+
+async function uninstallPrinter(name) {
+  if (!confirm(`'${name}' 프린터를 시스템에서 제거할까요?`)) return;
+  try {
+    await api('/api/system/uninstall-printer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({printer_name: name}) });
+    toast('프린터가 제거되었습니다.');
+    loadPrinters();
+  } catch (e) { toast(e.message); }
+}
+
+async function uploadManual(file) {
+  if (!file) return;
+  const out = document.getElementById('manual-result');
+  out.textContent = '변환 처리 중...';
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const item = await api('/api/convert', { method:'POST', body: fd });
+    out.innerHTML = `변환 완료: <span class="mono">${esc((item.output_files || []).join(', ') || item.status)}</span>`;
+    refreshAll();
+  } catch (e) {
+    out.innerHTML = `<span style="color:var(--err);">변환 실패: ${esc(e.message)}</span>`;
+  }
+}
+
+// Drag & Drop binding for manual file converter
+(function initDropzone() {
+  const dz = document.getElementById('manual-dropzone');
+  if (!dz) return;
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+    e.preventDefault();
+    dz.classList.add('dragover');
+  }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+  }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) uploadManual(f);
+  });
+})();
+
+async function openFile(path, reveal) {
+  try {
+    await api('/api/system/open', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path, reveal}) });
+  } catch (e) { toast(e.message); }
+}
+
+function openActiveSaveDir() {
+  if (!currentCfg) return;
+  const p = currentCfg.profiles.find(x => x.id === currentCfg.active_profile);
+  if (p && p.save_dir) openFile(p.save_dir, false);
+}
+
+async function clearHistory() {
+  await api('/api/history', { method:'DELETE' });
+  loadHistory();
+}
+
+async function loadLogs() {
+  const logs = await api('/api/logs');
+  document.getElementById('log-box').innerHTML = (logs || []).map(l =>
+    `<div class="log-line"><span style="color:var(--muted);">[${esc(l.timestamp)}]</span> ` +
+    `<span class="lvl-${esc(l.level)}">[${esc(l.level)}]</span> ` +
+    `<strong>[${esc(l.category)}]</strong> ${esc(l.message)}</div>`
+  ).join('');
+}
+
+async function clearLogs() {
+  await api('/api/logs', { method:'DELETE' });
+  loadLogs();
+}
+
+async function quitApp() {
+  if (!confirm('VPrinter 백그라운드 IP 프린터 서버와 시스템 트레이를 완전히 종료할까요?')) return;
+  try {
+    await api('/api/system/quit', { method:'POST' });
+    document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#94a3b8;"><h2>VPrinter가 종료되었습니다.</h2><p>이 창을 닫아도 됩니다.</p></div>';
+  } catch (e) { toast(e.message); }
+}
+
+async function refreshAll() {
+  await Promise.all([loadStatus(), loadHistory()]);
+}
+
+loadConfig().then(refreshAll);
+setInterval(refreshAll, 3500);
+</script>
+</body>
+</html>

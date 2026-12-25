@@ -1,0 +1,17 @@
+services:
+  vprinter-relay:
+    build:
+      context: ../..
+      dockerfile: cmd/vprinter-relay/Dockerfile
+    image: vprinter-relay:local
+    container_name: vprinter-relay
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      RAW_LISTEN: ":9100"
+      LPD_LISTEN: ":515"
+      TARGET_HOST: "auto"
+      TARGET_RAW_PORT: "9100"
+      TARGET_LPD_PORT: "515"
+      DIAL_TIMEOUT: "5s"
+      MAX_CONNS: "64"
