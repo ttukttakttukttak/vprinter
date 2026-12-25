@@ -7,17 +7,26 @@
 ## 1. 전체 동작 파이프라인
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 20
+    wrappingWidth: 320
+  themeVariables:
+    fontFamily: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+    fontSize: "13px"
+---
 flowchart TD
-    A["1. 사용자 응용 프로그램 (브라우저, 한글, MS Office 등)"]
-    B["2. Windows Print Spooler + 실제 PS / PCL 드라이버"]
+    A["1. 사용자 응용 프로그램<br/>(브라우저, 한글, MS Office 등)"]
+    B["2. Windows Print Spooler<br/>+ 실제 PS / PCL 드라이버"]
     C["3-A. tcpserver (RAW / TCP 9100)"]
     D["3-B. lpdserver (LPR/LPD / TCP 515)"]
     E["3-C. snmpserver (UDP 161, 선택)"]
-    F["winprinter (원본 문서명 캡처 및 수신 IP → 프린터 매칭)"]
-    G["pjl (UEL/PJL 파싱 및 PS / PCL-XL / PCL5 / PDF 자동 판별)"]
-    H["4. converter (Ghostscript / GhostPCL -dSAFER → 1차 벡터 PDF)"]
-    I["후처리 및 출력 (PDF / 이미지 PDF / JPG / PNG / TIFF / BMP / ZIP / 세로 합본)"]
-    J["중간 PDF 캐시 (최근 30건) → 웹 UI 미리보기 및 무인쇄 재변환"]
+    F["winprinter<br/>원본 문서명 캡처 및 수신 IP → 프린터 매칭"]
+    G["pjl<br/>UEL/PJL 파싱 및 PS / PCL-XL / PCL5 / PDF 자동 판별"]
+    H["4. converter<br/>Ghostscript / GhostPCL -dSAFER → 1차 벡터 PDF"]
+    I["후처리 및 출력<br/>(PDF / 이미지 PDF / JPG / PNG / TIFF / BMP / ZIP / 세로 합본)"]
+    J["중간 PDF 캐시 (최근 30건)<br/>웹 UI 미리보기 및 무인쇄 재변환"]
 
     A --> B
     B -->|"RAW (TCP 9100)"| C
